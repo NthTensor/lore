@@ -2,7 +2,7 @@
 
 use alloc::boxed::Box;
 
-use crate::model::Predicate;
+use crate::predicate::Predicate;
 
 /// A compiled logic program.
 ///
@@ -12,7 +12,6 @@ use crate::model::Predicate;
 #[derive(Debug, Eq, PartialEq)]
 pub struct Program<P: Predicate> {
     pub(crate) ops: Box<[Operation<P>]>,
-    pub(crate) num_vars: usize,
 }
 
 /// An operation run durring a query.
@@ -48,20 +47,6 @@ pub(crate) enum Instruction<P> {
     //
     // By convention, `backtrack` points to the matching `Branch` op.
     Merge,
-    // Progresses if the following block is false.
-    // - call: set negation flag and jump to subsiquent op.
-    // - redo: progress if negation flag is set, backtrack otherwise.
-    //
-    // Expected Layout:
-    //     n    [Not]  { next: m+1 }
-    //     ...    <not block>
-    //     m    [Cut]  { next: n   }
-    //     m+1  <any>  { prev: n   }
-    Not,
-    // Terminates a not block.
-    // - call: unset the negation flag and jump back to the not op.
-    // - redo: error, this should never be called.
-    Cut,
     // Ends the program.
     // - call: yeild results.
     // - redo: backtrack.

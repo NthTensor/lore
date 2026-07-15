@@ -18,5 +18,5 @@ extern crate alloc;
 
 pub mod compiler;
 pub mod interpreter;
-pub mod model;
+pub mod predicate;
 pub mod program;
